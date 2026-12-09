@@ -26,6 +26,7 @@ export interface CommentPaginationDTO {
     limit: number;
 }
 
+
 export interface PaginatedCommentResponseDTO {
     data: CommentResponseDTO[];
     pagination: {
