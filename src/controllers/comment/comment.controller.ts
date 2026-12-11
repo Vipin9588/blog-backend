@@ -8,7 +8,6 @@ const createCommentController = async (req: Request, res: Response) => {2
         user_id:req.user.id,
         comment:req.body.comment
     }
-
      if(!comment.blog_id || !comment.comment){
        res.status(400).json("required data is Missing !")
      }
@@ -50,14 +49,13 @@ const deleteComment = async(req:Request,res:Response)=>{
 const getcomment =  async(req:Request,res:Response)=>{
     const  blog = Number(req.params.blogId);
     const  limit = Number(req.query.limit);
-    const offest = Number(req.query.offest);
-
+    const offset = Number(req.query.offset);
   if(!blog){
     res.status(400).json("blog id is missing");
   }
 
     try {
-        const comments = await getCommentByIdModel(blog,limit,offest);
+        const comments = await getCommentByIdModel(blog,limit,offset);
         res.status(200).json({
             data:comments,
         })
@@ -65,3 +63,5 @@ const getcomment =  async(req:Request,res:Response)=>{
         res.status(500).json("server Error");
     }
 }
+
+export {createCommentController,updatedCommentController,deleteComment,getcomment}
