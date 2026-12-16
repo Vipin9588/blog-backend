@@ -1,17 +1,15 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { newUser } from "#/models/user/new-user.model.js";
 import { hasingPassword } from "#/helpers/password.helper.js";
+import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
 
-const createUserController = async (req: Request, res: Response) => {
+const createUserController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const u = req.body;
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required.",
-      });
+      throw new AppError(400, "Email and password are required.")
     }
     const password_hash = await hasingPassword(u.password);
     const user = { ...u, password_hash }
@@ -22,19 +20,7 @@ const createUserController = async (req: Request, res: Response) => {
       data: { ...createdUser, password_hash: undefined },
     });
   } catch (error) {
-   console.log(error)
-    if (error instanceof Error && error.message === "Email already exists") {
-      return res.status(409).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to create user",
-      error: error instanceof Error ? error.message : error,
-    });
+    next(error);
   }
 };
 

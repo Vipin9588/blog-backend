@@ -9,6 +9,7 @@ import blog from '#/routes/blog/blog.routes.js';
 import authMiddleware from './middleware/auth/auth.middleware.js';
 import blogMedia from '#/routes/media/blogMedia.routes.js';
 import comment from '#/routes/comment/comment.routes.js';
+import GlobalMiddleware from '#/middleware/Error/global_error.middleware.js';
 // import verifyEmailSent from '#/routes/verifyemail/verfiy.js'
 const app = express();
 const envPath =  path.resolve(process.cwd(),".env")
@@ -39,4 +40,6 @@ app.use('/api/user/sent/email',verifyEmail)
 app.use('/api/blog',authMiddleware,blog)
 app.use('/api/media',authMiddleware,blogMedia)
 app.use('/api/comment',authMiddleware,comment)
+
+app.use(GlobalMiddleware)
 export default app;

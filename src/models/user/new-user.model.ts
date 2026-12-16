@@ -1,12 +1,12 @@
 import prisma from "#/config/prisma.js";
 import { userProfileType, userType } from '#/type/user/user.type.js';
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
-
+import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
 const DEFAULT_ROLE_ID = 1;
 const newUser = async (user: userType) => {
   try {
-    return await prisma.users.create({ 
-      data:{
+    return await prisma.users.create({
+      data: {
         email: user.email,
         password_hash: user.password_hash,
         name: user.name,
@@ -15,8 +15,8 @@ const newUser = async (user: userType) => {
           connect: { id: DEFAULT_ROLE_ID },
         },
         user_profiles: {
-          create: {       
-            username: user.username, 
+          create: {
+            username: user.username,
             name: user.name,
           },
         },
@@ -31,7 +31,7 @@ const newUser = async (user: userType) => {
       error instanceof PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      throw new Error("Email already exists");
+      throw new AppError(409, "Email already exists");
     }
 
     throw error;

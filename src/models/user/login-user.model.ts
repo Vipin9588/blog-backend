@@ -1,5 +1,6 @@
 import prisma from "#/config/prisma.js";
 import { verifyPassword } from "#/helpers/password.helper.js";
+import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
 
 const loginUser = async (userEmail: string, password: string) => {
 
@@ -15,7 +16,7 @@ const loginUser = async (userEmail: string, password: string) => {
         });
 
         if (!user) {
-            throw new Error("User not found");
+            throw new AppError(404,"User not found");
         }
         const isPasswordValid = await verifyPassword(
             password,
@@ -23,11 +24,11 @@ const loginUser = async (userEmail: string, password: string) => {
         );
 
         if (!isPasswordValid) {
-            throw new Error("Invalid password");
+            throw new AppError(401,"Invalid password");
         }
 
         return user
-    } catch (error) {
+      } catch (error) {
         throw error;
     }
 };
