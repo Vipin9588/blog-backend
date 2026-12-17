@@ -59,26 +59,6 @@ const loginUserController = async (req: Request, res: Response,next:NextFunction
             data: { ...user, password_hash: undefined }
         });
     } catch (error) {
-        // if (error instanceof AppError) {
-        //     if (error.message === "Invalid password") {
-        //         return res.status(401).json({
-        //             success: false,
-        //             message: error.message,
-        //         });
-        //     }
-
-        //     if (error.message === "User not found") {
-        //         return res.status(404).json({
-        //             success: false,
-        //             message: error.message
-        //         })
-        //     }
-        // }
-        //   console.log(error)
-        // return res.status(500).json({
-        //     success: false,
-        //     message: "Internal Server Error"
-        // })
         next(error)
     }
 }

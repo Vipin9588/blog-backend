@@ -1,6 +1,6 @@
 import prisma from "#/config/prisma.js";
 import { Prisma } from "#/generated/prisma/client.js";
-
+import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
 const deleteRefreshToken = async (jti_id: string) => {
 
     if (!jti_id || typeof jti_id !== "string") {
