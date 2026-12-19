@@ -6,7 +6,7 @@ import { v4 as uuid4 } from "uuid";
 import { addRefreshToken } from "#/models/user/refresh-token.model.js";
 import { hasingPassword } from "#/helpers/password.helper.js";
 import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
-
+import AppResponse from "#/helpers/Response_helper/custom-responseFn.helper.js";
 const loginUserController = async (req: Request, res: Response,next:NextFunction) => {
     try {
         const { email, password } = req.body;
@@ -53,11 +53,7 @@ const loginUserController = async (req: Request, res: Response,next:NextFunction
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
-        return res.status(200).json({
-            success: true,
-            message: "Login successful",
-            data: { ...user, password_hash: undefined }
-        });
+        AppResponse(res,200,"Login successful",{ ...user, password_hash: undefined })
     } catch (error) {
         next(error)
     }

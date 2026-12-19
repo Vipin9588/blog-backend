@@ -4,6 +4,8 @@ import { tokenVerification } from "#/helpers/jwt.helper.js";
 import { refreshPayload } from "#/type/user/user.type.js";
 import { env } from "#/config/env.js";
 import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
+import AppResponse from '#/helpers/Response_helper/custom-responseFn.helper.js';
+
 const cookieOptions = {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
@@ -25,10 +27,7 @@ const logout = async (req: Request, res: Response,next:NextFunction) => {
 
         await deleteRefreshToken(payload.jti);
 
-        return res.status(200).json({
-            success: true,
-            message: "Logged out successfully",
-        });
+        AppResponse(res,200,"Logged out successfully") 
 
     } catch (error) {
        next(error)

@@ -4,7 +4,7 @@ import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
 const deleteRefreshToken = async (jti_id: string) => {
 
     if (!jti_id || typeof jti_id !== "string") {
-        throw new Error("Invalid id");
+         throw new AppError(400, "Invalid refresh token ID");
     }
 
     try {
@@ -18,7 +18,7 @@ const deleteRefreshToken = async (jti_id: string) => {
 
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
-            throw new Error("Refresh token not found");
+            throw new AppError(404, "Refresh token not found");;
         }
         throw error;
     }

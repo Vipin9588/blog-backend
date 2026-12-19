@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { newUser } from "#/models/user/new-user.model.js";
 import { hasingPassword } from "#/helpers/password.helper.js";
 import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
-
+import AppResponse from "#/helpers/Response_helper/custom-responseFn.helper.js";
 const createUserController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const u = req.body;
@@ -14,11 +14,7 @@ const createUserController = async (req: Request, res: Response, next: NextFunct
     const password_hash = await hasingPassword(u.password);
     const user = { ...u, password_hash }
     const createdUser = await newUser(user);
-    return res.status(201).json({
-      success: true,
-      message: "User created successfully",
-      data: { ...createdUser, password_hash: undefined },
-    });
+    AppResponse(res,201,"User created successfully",{ ...createdUser, password_hash: undefined })
   } catch (error) {
     next(error);
   }

@@ -4,6 +4,7 @@ import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
 const DEFAULT_ROLE_ID = 1;
 const newUser = async (user: userType) => {
+  console.log(user)
   try {
     return await prisma.users.create({
       data: {
@@ -16,7 +17,7 @@ const newUser = async (user: userType) => {
         },
         user_profiles: {
           create: {
-            username: user.username,
+            username: user.username || "vipin",
             name: user.name,
           },
         },
