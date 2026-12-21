@@ -13,20 +13,23 @@ const cookieOptions = {
 };
 
 const logout = async (req: Request, res: Response,next:NextFunction) => {
+    console.log("Cookie header:", req.headers.cookie);
+console.log("All cookies:", req.cookies);
+console.log("Refresh token:", req.cookies?.refreshToken);
     try {
         const refreshToken = req.cookies.refreshToken;
-
+         console.log("this C refresh",refreshToken)
         if (!refreshToken) {
             throw new AppError(401,"Refresh token required");
         }
 
         const payload = tokenVerification<refreshPayload>(refreshToken); 
-
+        console.log("this is C payload");
         res.clearCookie("accessToken", cookieOptions);
         res.clearCookie("refreshToken", cookieOptions);
 
-        await deleteRefreshToken(payload.jti);
-
+        await deleteRefreshToken(Number(payload.sub),payload.jti,refreshToken);
+          console.log("this c delete return ",payload);
         AppResponse(res,200,"Logged out successfully") 
 
     } catch (error) {

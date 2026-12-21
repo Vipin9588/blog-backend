@@ -1,16 +1,28 @@
 import prisma from "#/config/prisma.js";
 import { Prisma } from "#/generated/prisma/client.js";
 import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
-const deleteRefreshToken = async (jti_id: string) => {
+import { verifyPassword } from "#/helpers/password.helper.js"; 
+const deleteRefreshToken = async (user:number,jti_id: string,token:string) => {
 
     if (!jti_id || typeof jti_id !== "string") {
          throw new AppError(400, "Invalid refresh token ID");
     }
 
     try {
+
+        const refreshToken = await prisma.refresh_tokens.findFirst({
+            where:{
+               jti:jti_id,
+               user_id:user
+            }
+        });
+
+      console.log("this is model refresh toke ",refreshToken)
+
         const deleted = await prisma.refresh_tokens.delete({
             where: {
-                jti: jti_id
+                jti: jti_id,
+                user_id:user
             }
         })
 
