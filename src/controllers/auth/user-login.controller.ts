@@ -29,7 +29,7 @@ const loginUserController = async (req: Request, res: Response,next:NextFunction
 
         const token = tokenGenerator(payload); // Access Token       
         const refreshToken = refreshTokenGenrate(refreshPayload);
-        const hashedRefreshToken = await hasingPassword(refreshToken)
+        const hashedRefreshToken:any= await hasingPassword(refreshToken)
        const refreshTokenTableData = {
             user_id:user.id,
             jti:jti_id,
