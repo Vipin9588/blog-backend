@@ -70,22 +70,39 @@ const verifyEmailSentController = async (
 };
 
 
-const verifyEmailController = async (req: Request, res: Response) => {
-  const token = req.query.token;
-  const user = req.query.user;
+const verifyEmailController = async (
+    req: Request,
+    res: Response
+) => {
+    const token = req.query.token;
+    const user = req.query.user;
 
-  console.log("Token received:", token);
-  if (!token) {
-    res.status(400).json({
-      error: "Token is required"
+    if (typeof token !== "string") {
+        return res.status(400).json({
+            error: "Invalid or missing token"
+        });
+    }
+
+    if (typeof user !== "string") {
+        return res.status(400).json({
+            error: "Invalid or missing user ID"
+        });
+    }
+
+    const user_id = Number(user);
+
+    if (!Number.isInteger(user_id) || user_id <= 0) {
+        return res.status(400).json({
+            error: "Invalid user ID"
+        });
+    }
+
+    await verifyEmail(user_id, token);
+
+    return res.status(200).json({
+        message: "Email verified successfully"
     });
-  }
-
-  await verifyEmail(Number(user));
-  res.status(200).json({
-    message: "Email verified successfully"
-  });
-}
+};
 
 export { verifyEmailSentController };
 export { verifyEmailController };
