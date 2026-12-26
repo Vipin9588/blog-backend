@@ -37,7 +37,7 @@ const verifyEmail = async (user_id: number, token: string) => {
         orderBy: { created_at: "desc" }
     });
 
-    if (!otpRecord) {
+    if (!otpRecord || !otpRecord.otp_hash) {
         throw new AppError(404, "OTP not found");
     }
 
@@ -49,7 +49,7 @@ const verifyEmail = async (user_id: number, token: string) => {
         token,
         otpRecord.otp_hash
     );
-
+   
     if (!isValidOtp) {
         throw new AppError(400, "Invalid OTP");
     }
