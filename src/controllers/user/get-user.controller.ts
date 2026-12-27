@@ -27,3 +27,5 @@ const getUserController = async(req:Request,res:Response)=>{
         })
     }
 }
+
+export {getUserController}
