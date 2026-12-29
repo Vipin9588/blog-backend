@@ -53,7 +53,7 @@ interface userProfileType {
 interface TokenPayload {
   id: number;
   email: string;
-  role: string;
+  role: Role;
 }
 
 interface refreshPayload{ 
@@ -61,4 +61,13 @@ interface refreshPayload{
   jti: string 
 }
 
-export { userType, userProfileType,userProfileDTO,RefreshTokenTableType,TokenPayload,refreshPayload}
+enum Role {
+    ADMIN = "ADMIN",
+    AUTHOR = "AUTHOR",
+}
+
+const isRole = (value: string): value is Role => {
+    return Object.values(Role).includes(value as Role);
+};
+
+export { userType, userProfileType,userProfileDTO,RefreshTokenTableType,TokenPayload,refreshPayload,Role,isRole}
