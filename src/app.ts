@@ -10,6 +10,8 @@ import authMiddleware from './middleware/auth/auth.middleware.js';
 import blogMedia from '#/routes/media/blogMedia.routes.js';
 import comment from '#/routes/comment/comment.routes.js';
 import GlobalMiddleware from '#/middleware/Error/global_error.middleware.js';
+import { allowRole } from './middleware/authorization/authorization.middleware.js';
+import { Role } from '#/type/user/user.type.js';
 // import verifyEmailSent from '#/routes/verifyemail/verfiy.js'
 const app = express();
 const envPath =  path.resolve(process.cwd(),".env")
@@ -29,17 +31,17 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
-
+   
 app.use(express.json());
 app.use(express.urlencoded({extended:true}))
 app.use(cookieParser()); 
 
 app.use('/api/auth',authentication);
-app.use('/api/user',authMiddleware,user)
+app.use('/api/user',authMiddleware,allowRole(Role.ADMIN,Role.AUTHOR),user)
 app.use('/api/user/sent/email',verifyEmail)
-app.use('/api/blog',authMiddleware,blog)
-app.use('/api/media',authMiddleware,blogMedia)
-app.use('/api/comment',authMiddleware,comment)
+app.use('/api/blog',authMiddleware,allowRole(Role.ADMIN,Role.AUTHOR),blog)
+app.use('/api/media',authMiddleware,allowRole(Role.ADMIN,Role.AUTHOR),blogMedia)
+app.use('/api/comment',authMiddleware,allowRole(Role.ADMIN,Role.AUTHOR),comment)
 
 app.use(GlobalMiddleware)
 export default app;
