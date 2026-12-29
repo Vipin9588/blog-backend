@@ -7,6 +7,7 @@ import { addRefreshToken } from "#/models/user/refresh-token.model.js";
 import { hasingPassword } from "#/helpers/password.helper.js";
 import AppError from "#/helpers/Error_helper/Custom-error-class.helper.js";
 import AppResponse from "#/helpers/Response_helper/custom-responseFn.helper.js";
+import { isRole, TokenPayload } from "#/type/user/user.type.js";
 const loginUserController = async (req: Request, res: Response,next:NextFunction) => {
     try {
         const { email, password } = req.body;
@@ -16,7 +17,11 @@ const loginUserController = async (req: Request, res: Response,next:NextFunction
         const user = await loginUser(email, password); // is Exist
         const jti_id = uuid4(); // for unique refersh token
 
-        const payload = {
+        if(!isRole(user.roles.role_name)){
+             throw new AppError(500, "Invalid user role");
+        }
+
+        const payload:TokenPayload = {
             id: user.id,
             email: user.email,
             role: user.roles.role_name,
