@@ -1,65 +1,62 @@
-import {createBlogMediaModel, updateBlogMediaModel,deleteMedia} from "#/models/blog_media/blog_media.model.js"
-import bigIntConversion from "#/helpers/reusable/bigint.helper.js";
-import { Request, Response } from 'express'
+import { createBlogMediaModel, updateBlogMediaModel, deleteMedia } from "#/models/blog_media/blog_media.model.js"
+import { Request, Response, NextFunction } from 'express'
+import AppError from "../../helpers/Error_helper/Custom-error-class.helper.js";
+import AppResponse from "../../helpers/Response_helper/custom-responseFn.helper.js";
 
-const createBlogMediaController = async (req: Request, res: Response) => {
-   const { uploaded_by, blog_id, file_url} = req.body;
-   if(!uploaded_by || !blog_id || !file_url){
-     return res.status(400).json({ error: "Missing required fields" });
-   }
-  
-   try{
-    const newBlogMedia = await createBlogMediaModel(req.body);
-    return res.status(201).json(bigIntConversion(newBlogMedia));
-   }
-catch (error) {
-    return res.status(500).json({ error: "Internal server error" });
-}
-}
-
-
-const updateBlogMediaController = async (req: Request, res: Response) => {
-    const { blog_id, uploaded_by,data } = req.body;
-    if(!blog_id || !uploaded_by || !data){
-        console.log(blog_id, uploaded_by,data)
-        return res.status(400).json({ error: "Missing required fields" });
+const createBlogMediaController = async (req: Request, res: Response, next: NextFunction) => {
+    const  uploaded_by = req.user!.id;
+    const data = {...req.body}
+   
+    if (!uploaded_by || !data.blog_id || !data.file_url) {
+        throw new AppError(400, "Bad Request");
     }
-    try{
-        const updatedBlogMedia = await updateBlogMediaModel(blog_id, uploaded_by, data);
-        return res.status(200).json(updatedBlogMedia);
-    }catch (error) {
-        return res.status(500).json({ error: "Internal server error" });
+
+    try {
+        const newBlogMedia = await createBlogMediaModel(uploaded_by,data);
+        AppResponse(res, 201, "uploaded Successfully", newBlogMedia);
+    }
+    catch (error) {
+        next(error)
+    }
+}
+
+
+const updateBlogMediaController = async (req: Request, res: Response, next: NextFunction) => {
+    const { blog_id, data } = req.body;
+    const user = req.user!.id;
+    const role = req.user!.role;
+    if (!blog_id || !user || !data) {
+        throw new AppError(400, "Bad Request");
+    }
+    try {
+        const updatedBlogMedia = await updateBlogMediaModel(user,role,blog_id, data);
+        AppResponse(res, 200, "uploade Successfully updated", updatedBlogMedia);
+
+    } catch (error) {
+        next(error)
     }
 }
 
 const deleteMediaController = async (
     req: Request,
-    res: Response
+    res: Response,
+    next: NextFunction
 ) => {
     try {
-        const user = req.user.id;
+        const user = req.user!.id;
+        const role = req.user!.role;
         const blogId = Number(req.params.blogId);
         const mediaId = Number(req.params.mediaId);
 
-        const result = await deleteMedia(user, blogId, mediaId);
+        const result = await deleteMedia(user,role, blogId, mediaId);
 
         if (!result) {
-            return res.status(404).json({
-                message: 'Media not found or unauthorized'
-            });
+            throw new AppError(404, "Media not found or unauthorized");
         }
-
-        return res.status(200).json({
-            message: 'Media deleted successfully'
-        });
-
+        AppResponse(res, 200, "Media deleted successfully");
     } catch (error) {
-        console.error(error);
-
-        return res.status(500).json({
-            message: 'Internal server error'
-        });
+        next(error)
     }
 };
 
-export {createBlogMediaController,updateBlogMediaController,deleteMediaController}
+export { createBlogMediaController, updateBlogMediaController, deleteMediaController }
