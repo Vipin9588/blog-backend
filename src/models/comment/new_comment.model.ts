@@ -1,5 +1,6 @@
 import prisma from "#/config/prisma.js";
 import {CreateCommentDTO,UpdateCommentDTO,CommentResponseDTO} from "#/type/comment/comment.type.js";
+import { Role } from "../../type/user/user.type.js";
 
 const newCommentModel = async (data: CreateCommentDTO) => {
  const comment = await prisma.comments.create({
@@ -15,9 +16,10 @@ const newCommentModel = async (data: CreateCommentDTO) => {
  return comment;
 }
 
-const updateCommentModel = async (commentId: number, data: UpdateCommentDTO) => {
+const updateCommentModel = async (user:number,role:Role,commentId: number, data: UpdateCommentDTO) => {
+    const whereCondition = role === Role.ADMIN ? { id: commentId }:{ id: commentId,user_id:user }
     const updatedComment = await prisma.comments.update({
-        where: { id: commentId },
+        where:whereCondition,
         data: {
             comment: data.comment,
             is_edited: true
@@ -27,9 +29,10 @@ const updateCommentModel = async (commentId: number, data: UpdateCommentDTO) => 
     return updatedComment;
 }
 
-const deleteCommentModel = async (commentId: number) => {
+const deleteCommentModel = async (user:number,role:Role,commentId: number) => {
+    const whereCondition = role === Role.ADMIN?{ id: commentId }:{ id: commentId,user_id:user}
     const deletedComment = await prisma.comments.update({
-        where: { id: commentId },
+        where:whereCondition,
         data: {
             status: 'deleted'
         }

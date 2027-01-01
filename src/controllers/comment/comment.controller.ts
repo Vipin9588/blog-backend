@@ -1,67 +1,73 @@
-import { Request, Response } from 'express'
-import {newCommentModel,updateCommentModel,deleteCommentModel,getCommentByIdModel,getRepliesByParentIdModel} from "#/models/comment/new_comment.model.js";
-
-const createCommentController = async (req: Request, res: Response) => {2
+import { NextFunction, Request, Response } from 'express'
+import { newCommentModel, updateCommentModel, deleteCommentModel, getCommentByIdModel, getRepliesByParentIdModel } from "#/models/comment/new_comment.model.js";
+import AppResponse from '#/helpers/Response_helper/custom-responseFn.helper.js';
+import AppError from '#/helpers/Error_helper/Custom-error-class.helper.js';
+const createCommentController = async (req: Request, res: Response, next: NextFunction) => {
+    const user = req.user!.id;
     const comment = {
-        blog_id:req.body.blog_id,
-        parent_id:req.body.parent_id,
-        user_id:req.user.id,
-        comment:req.body.comment
+        blog_id: req.body.blog_id,
+        parent_id: req.body.parent_id,
+        user_id: user,
+        comment: req.body.comment
     }
-     if(!comment.blog_id || !comment.comment){
-       res.status(400).json("required data is Missing !")
-     }
-   
-     try{
-      const newComment =await newCommentModel(comment);
-       res.status(201).json({status:"successful",Message:"comment successfully added"});
-     }catch(error){
-      res.status(500).json({status:""});
-     }
+    if (!comment.blog_id || !comment.comment) {
+        throw new AppError(400, "Bad Request");
+    }
+
+    try {
+        const newComment = await newCommentModel(comment);
+        AppResponse(res, 201, "comment successfully added")
+    } catch (error) {
+        next(error);
+    }
 }
 
 
-const updatedCommentController= async(req:Request,res:Response)=>{
-    const {commentId,comment} = req.body;
-     if(!commentId || !comment){
-        res.status(400).json("required data is Missing !")
-     }
+const updatedCommentController = async (req: Request, res: Response, next: NextFunction) => {
+    const user = req.user!.id;
+    const role = req.user!.role;
+    const { commentId, comment } = req.body;
+    if (!commentId || !comment) {
+        throw new AppError(400, "Bad Request");
+    }
     try {
-        const editComment = await updateCommentModel(commentId,comment); 
+        const editComment = await updateCommentModel(user, role, commentId, comment);
         res.status(200).json("successfully updated");
     } catch (error) {
-        res.status(500).json("server Error")
+        next(error);
     }
 }
 
-const deleteComment = async(req:Request,res:Response)=>{
-    const commentId =  req.params.id;
-    if(!commentId){
-        res.status(400).json("comment must Require");
+const deleteComment = async (req: Request, res: Response, next: NextFunction) => {
+    const commentId = req.params.id;
+    const user = req.user!.id;
+    const role = req.user!.role;
+    if (!commentId) {
+        throw new AppError(400, "Bad Request")
     }
-    try{
-    const removeComment =  await deleteCommentModel(Number(commentId));
-    }catch(error){
-        res.status(500).json("server Error");
+    try {
+        const removeComment = await deleteCommentModel(user, role, Number(commentId));
+    } catch (error) {
+        next(error);
     }
 }
 
-const getcomment =  async(req:Request,res:Response)=>{
-    const  blog = Number(req.params.blogId);
-    const  limit = Number(req.query.limit);
+const getcomment = async (req: Request, res: Response, next: NextFunction) => {
+    const blog = Number(req.params.blogId);
+    const limit = Number(req.query.limit);
     const offset = Number(req.query.offset);
-  if(!blog){
-    res.status(400).json("blog id is missing");
-  }
+    if (!blog) {
+        throw new AppError(400, "Bad Request");
+    }
 
     try {
-        const comments = await getCommentByIdModel(blog,limit,offset);
+        const comments = await getCommentByIdModel(blog, limit, offset);
         res.status(200).json({
-            data:comments,
+            data: comments,
         })
     } catch (error) {
-        res.status(500).json("server Error");
+        next(error);
     }
 }
 
-export {createCommentController,updatedCommentController,deleteComment,getcomment}
+export { createCommentController, updatedCommentController, deleteComment, getcomment }
