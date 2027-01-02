@@ -21,9 +21,7 @@ const createBlogController = async (req: Request, res: Response, next: NextFunct
         });
         AppResponse(res, 201, "success", newBlog)
     } catch (error) {
-        if (error instanceof Error) {
-            next(error);
-        }
+        return next(error);
     }
 
 }
@@ -58,7 +56,7 @@ const publishBlogController = async (req: Request, res: Response, next: NextFunc
 
     try {
         const updatedBlog = await publishBlog(user, Bid, status, role);
-        AppResponse(res, 200, "successfully updated", updateBlog)
+        AppResponse(res, 200, "successfully updated", updatedBlog)
     } catch (error) {
         next(error)
     }
@@ -76,7 +74,7 @@ const updateBlogController = async (req: Request, res: Response, next: NextFunct
 
     try {
         const updated = await updateBlog(user, blogId, updatedBlog, role);
-        AppResponse(res, 200, "successfully updated")
+        AppResponse(res, 200, "successfully updated",updated)
     } catch (error) {
         next(error);
     }
